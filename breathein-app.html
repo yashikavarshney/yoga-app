@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BreatheIn – Mindful Movement</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #edf7f0;
+    --bg2: #f5fbf7;
+    --green-dark: #1a4a3a;
+    --green-mid: #2d7a5f;
+    --green-accent: #3db87a;
+    --green-light: #a8e6c3;
+    --green-pale: #d4f1e3;
+    --card-bg: #ffffff;
+    --text-dark: #1a2e28;
+    --text-mid: #4a6b5d;
+    --text-light: #8aada0;
+    --yellow: #f5a623;
+    --blue-pale: #ddeeff;
+    --pink-pale: #fde8f0;
+    --yellow-pale: #fef3dc;
+    --border: rgba(255,255,255,0.8);
+    --shadow: 0 8px 32px rgba(45,122,95,0.12);
+    --shadow-sm: 0 4px 16px rgba(45,122,95,0.08);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#c8e8d8; font-family: var(--font-body); }
+
+  /* PHONE FRAME */
+  .phone-wrap {
+    display:flex; justify-content:center; align-items:center;
+    min-height:100vh; padding:20px;
+  }
+  .phone {
+    width:375px; height:812px; position:relative;
+    background:#111; border-radius:44px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4), inset 0 0 0 2px #333;
+    overflow:hidden; flex-shrink:0;
+  }
+  .phone-screen {
+    position:absolute; inset:0; border-radius:44px; overflow:hidden;
+    background: var(--bg);
+  }
+
+  /* SCREENS */
+  .screen {
+    position:absolute; inset:0;
+    display:none; flex-direction:column;
+    background: var(--bg);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    overflow:hidden;
+  }
+  .screen.active { display:flex; }
+
+  /* SCROLLABLE CONTENT */
+  .scroll-area {
+    flex:1; overflow-y:auto; overflow-x:hidden;
+    padding-bottom:80px;
+    scrollbar-width:none;
+  }
+  .scroll-area::-webkit-scrollbar { display:none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position:absolute; bottom:0; left:0; right:0; height:72px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(200,230,220,0.5);
+    display:flex; align-items:center; justify-content:space-around;
+    z-index:100;
+  }
+  .nav-item {
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer; padding:8px 12px; border-radius:12px;
+    transition:all 0.2s;
+  }
+  .nav-item:hover { background: var(--green-pale); }
+  .nav-item.active .nav-icon { background: var(--green-dark); }
+  .nav-icon {
+    width:40px; height:40px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background: transparent; transition:all 0.2s;
+  }
+  .nav-item.active .nav-icon { background: var(--green-dark); }
+  .nav-label { font-size:10px; color: var(--text-light); font-weight:500; }
+  .nav-item.active .nav-label { color: var(--green-dark); }
+
+  /* ======================== SCREEN 1: SPLASH ======================== */
+  #screen-splash {
+    background: linear-gradient(160deg, #e8f7ef 0%, #d0f0e4 50%, #b8e8d4 100%);
+    justify-content:space-between; padding:60px 30px 50px;
+  }
+  .splash-logo {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .brand-name { font-size:38px; font-weight:700; color: var(--green-dark); letter-spacing:-1px; }
+  .brand-name span { color: var(--green-accent); }
+  .brand-tagline { font-size:16px; color: var(--text-mid); text-align:center; line-height:1.5; max-width:260px; }
+  .splash-illustration {
+    display:flex; justify-content:center;
+  }
+  .splash-orb {
+    width:200px; height:200px; border-radius:50%;
+    background: radial-gradient(circle at 40% 35%, #7de8b8, #2d9e74, #1a5a44);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 20px 60px rgba(45,122,95,0.4), 0 0 0 15px rgba(61,184,122,0.1), 0 0 0 30px rgba(61,184,122,0.05);
+    animation: float 4s ease-in-out infinite;
+    position:relative;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .splash-figure { font-size:80px; }
+
+  .contest-card {
+    background: white; border-radius:20px;
+    padding:16px; box-shadow: var(--shadow);
+    border:1px solid var(--green-pale);
+  }
+  .contest-label { font-size:10px; font-weight:700; color: var(--yellow); letter-spacing:1.5px; margin-bottom:6px; }
+  .contest-row { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .contest-icon { width:44px; height:44px; background: var(--yellow); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .contest-title { font-size:18px; font-weight:700; color: var(--text-dark); }
+  .contest-sub { font-size:13px; color: var(--text-mid); }
+  .contest-arrow { width:36px; height:36px; background: var(--green-pale); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-left:auto; cursor:pointer; font-size:18px; color: var(--green-mid); }
+  .contest-footer { display:flex; align-items:center; justify-content:space-between; font-size:12px; }
+  .badge-active { display:flex; align-items:center; gap:5px; color: var(--green-mid); font-weight:600; }
+  .dot-green { width:8px; height:8px; background: var(--green-accent); border-radius:50%; }
+  .tap-hint { color: var(--text-light); }
+
+  .btn-primary {
+    width:100%; padding:18px; border-radius:50px;
+    background: linear-gradient(135deg, #3db87a, #2d9e64);
+    color:white; font-size:17px; font-weight:600; font-family:var(--font-body);
+    border:none; cursor:pointer;
+    box-shadow: 0 8px 24px rgba(45,158,100,0.4);
+    transition:all 0.2s;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-primary:hover { transform:scale(1.02); }
+  .btn-primary:active { transform:scale(0.98); }
+
+  /* ======================== SCREEN 2: HOME ======================== */
+  #screen-home { padding-bottom:0; }
+  .home-header { padding:50px 24px 16px; display:flex; justify-content:space-between; align-items:flex-start; }
+  .greeting-text h2 { font-size:28px; font-weight:700; color: var(--text-dark); }
+  .greeting-text p { font-size:15px; color: var(--text-mid); margin-top:2px; }
+  .avatar { width:48px; height:48px; border-radius:50%; overflow:hidden; border:3px solid white; box-shadow: var(--shadow-sm); }
+  .avatar img { width:100%; height:100%; object-fit:cover; }
+  .avatar-placeholder { width:48px; height:48px; border-radius:50%; background: linear-gradient(135deg, #a8e6c3, #2d9e74); display:flex; align-items:center; justify-content:center; font-size:22px; border:3px solid white; box-shadow:var(--shadow-sm); }
+
+  .section-label { font-size:11px; font-weight:700; color: var(--text-light); letter-spacing:1.5px; padding:0 24px; margin-bottom:10px; }
+  
+  .mood-row { display:flex; gap:10px; padding:0 24px; overflow-x:auto; scrollbar-width:none; margin-bottom:20px; }
+  .mood-row::-webkit-scrollbar {display:none;}
+  .mood-chip {
+    display:flex; align-items:center; gap:6px; padding:10px 18px;
+    background:white; border-radius:50px; white-space:nowrap;
+    font-size:14px; font-weight:500; color: var(--text-dark);
+    box-shadow: var(--shadow-sm); cursor:pointer; border:2px solid transparent;
+    transition:all 0.2s;
+  }
+  .mood-chip:hover, .mood-chip.selected { border-color: var(--green-accent); background: var(--green-pale); }
+
+  .daily-breath-card {
+    margin:0 24px 20px; background:white; border-radius:var(--radius);
+    padding:16px 20px; display:flex; align-items:center; gap:14px;
+    box-shadow: var(--shadow-sm); cursor:pointer; transition:all 0.2s;
+  }
+  .daily-breath-card:hover { transform:scale(1.01); }
+  .breath-icon { font-size:28px; }
+  .breath-info h4 { font-size:16px; font-weight:600; color: var(--text-dark); }
+  .breath-info p { font-size:13px; color: var(--text-mid); }
+  .play-btn {
+    width:44px; height:44px; background: var(--green-mid); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; margin-left:auto;
+    cursor:pointer; box-shadow: 0 4px 12px rgba(45,122,95,0.3);
+    transition:all 0.2s;
+  }
+  .play-btn:hover { transform:scale(1.1); background: var(--green-accent); }
+
+  .jump-card {
+    margin:0 24px 20px; background:white; border-radius:var(--radius);
+    padding:16px; display:flex; align-items:center; gap:14px;
+    box-shadow: var(--shadow-sm); cursor:pointer; transition:all 0.2s;
+  }
+  .jump-card:hover { transform:scale(1.01); }
+  .jump-thumb { width:64px; height:64px; border-radius:var(--radius-sm); overflow:hidden; background: linear-gradient(135deg, #f5a623, #e67e22); display:flex; align-items:center; justify-content:center; font-size:32px; flex-shrink:0; }
+  .jump-info h4 { font-size:17px; font-weight:600; color: var(--text-dark); }
+  .jump-info p { font-size:13px; color: var(--text-mid); }
+
+  .contest-home-card {
+    margin:0 24px 20px; border-radius:var(--radius);
+    padding:20px; cursor:pointer;
+    background: linear-gradient(135deg, #e8f9f1 0%, #f0faf5 100%);
+    border:1px solid var(--green-pale);
+    box-shadow: var(--shadow-sm); transition:all 0.2s;
+  }
+  .contest-home-card:hover { transform:scale(1.01); }
+  .contest-home-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .idy-badge { background: var(--green-mid); color:white; font-size:11px; font-weight:700; padding:4px 10px; border-radius:50px; }
+  .live-badge { color:#e74c3c; font-size:12px; font-weight:700; display:flex; align-items:center; gap:4px; }
+  .dot-red { width:7px; height:7px; background:#e74c3c; border-radius:50%; animation: blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .contest-home-card h3 { font-size:24px; font-weight:700; color: var(--text-dark); margin-bottom:8px; }
+  .contest-compose { display:flex; align-items:center; gap:6px; color: var(--green-mid); font-size:13px; font-weight:600; margin-bottom:10px; }
+  .contest-home-card p { font-size:13px; color: var(--text-mid); line-height:1.5; }
+  .win-text { color: var(--green-accent); font-weight:600; }
+
+  /* ======================== SCREEN 3: CATEGORIES ======================== */
+  #screen-categories {}
+  .cat-header { padding:50px 24px 20px; }
+  .cat-header h2 { font-size:28px; font-weight:700; color: var(--text-dark); }
+  .cat-header p { font-size:15px; color: var(--text-mid); margin-top:4px; }
+
+  .search-box {
+    margin:0 24px 20px;
+    background:white; border-radius:50px;
+    padding:12px 18px; display:flex; align-items:center; gap:10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .search-box input {
+    border:none; outline:none; font-size:15px; color: var(--text-mid);
+    background:transparent; flex:1; font-family:var(--font-body);
+  }
+
+  .filter-row { display:flex; gap:10px; padding:0 24px; overflow-x:auto; scrollbar-width:none; margin-bottom:24px; }
+  .filter-row::-webkit-scrollbar {display:none;}
+  .filter-chip {
+    display:flex; align-items:center; gap:6px; padding:8px 16px;
+    background:white; border-radius:50px; white-space:nowrap;
+    font-size:13px; font-weight:500; color: var(--text-dark);
+    box-shadow: var(--shadow-sm); cursor:pointer; border:none;
+    font-family:var(--font-body);
+  }
+
+  .cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:0 24px 20px; }
+  .cat-card {
+    border-radius:var(--radius); padding:20px 16px 16px;
+    cursor:pointer; transition:all 0.25s;
+    display:flex; flex-direction:column; gap:8px; min-height:130px;
+  }
+  .cat-card:hover { transform:scale(1.03); }
+  .cat-card.relax { background: var(--blue-pale); }
+  .cat-card.stretch { background: #e0f5e8; }
+  .cat-card.focus { background: var(--yellow-pale); }
+  .cat-card.sleep { background: var(--pink-pale); }
+  .cat-icon { width:44px; height:44px; border-radius:50%; background:white; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:var(--shadow-sm); }
+  .cat-card h4 { font-size:18px; font-weight:700; color: var(--text-dark); }
+  .cat-card p { font-size:12px; color: var(--text-mid); }
+
+  .trending-section { padding:0 24px; }
+  .trending-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .see-all { font-size:13px; color: var(--green-mid); font-weight:600; cursor:pointer; }
+  .trending-card {
+    background:white; border-radius:var(--radius); padding:14px;
+    display:flex; gap:14px; align-items:center; cursor:pointer;
+    box-shadow: var(--shadow-sm); transition:all 0.2s; margin-bottom:12px;
+  }
+  .trending-card:hover { transform:scale(1.01); }
+  .trending-thumb {
+    width:64px; height:64px; border-radius:var(--radius-sm);
+    background: linear-gradient(135deg, #f5a623, #e67e22);
+    display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0;
+  }
+  .trending-info { flex:1; }
+  .trending-info h4 { font-size:15px; font-weight:600; color: var(--text-dark); }
+  .trending-info p { font-size:12px; color: var(--text-mid); margin-top:2px; }
+  .trending-meta { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .level-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:50px; background: var(--green-pale); color: var(--green-mid); }
+  .star-rating { font-size:11px; color: var(--yellow); font-weight:600; }
+
+  /* ======================== SCREEN 4: SESSION DETAIL ======================== */
+  #screen-session { background:white; }
+  .session-hero {
+    width:100%; height:300px; position:relative;
+    background: linear-gradient(135deg, #a8e6c3 0%, #3db87a 50%, #1a5a44 100%);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .session-hero-bg { font-size:120px; opacity:0.3; }
+  .session-back {
+    position:absolute; top:50px; left:20px; width:40px; height:40px;
+    background:rgba(255,255,255,0.9); border-radius:50%; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:20px; backdrop-filter:blur(10px);
+    box-shadow:var(--shadow-sm); transition:all 0.2s;
+  }
+  .session-back:hover { transform:scale(1.1); }
+  .session-actions { position:absolute; top:50px; right:20px; display:flex; gap:10px; }
+  .session-action-btn {
+    width:40px; height:40px; background:rgba(255,255,255,0.9); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-size:18px; backdrop-filter:blur(10px); box-shadow:var(--shadow-sm);
+    transition:all 0.2s;
+  }
+  .session-action-btn:hover { transform:scale(1.1); }
+
+  .session-content { padding:24px; background: var(--bg); flex:1; }
+  .session-tags { display:flex; gap:8px; margin-bottom:14px; }
+  .session-tag {
+    font-size:11px; font-weight:700; padding:5px 12px; border-radius:50px;
+    letter-spacing:0.5px;
+  }
+  .tag-sleep { background: var(--pink-pale); color:#c0608a; }
+  .tag-all { background: #e8e8f0; color:#6060a0; }
+  .session-content h2 { font-size:26px; font-weight:700; color: var(--text-dark); margin-bottom:6px; }
+  .session-meta { font-size:14px; color: var(--text-mid); margin-bottom:16px; }
+  .session-desc { font-size:15px; color: var(--text-mid); line-height:1.65; margin-bottom:24px; }
+  .btn-start {
+    width:100%; padding:18px; border-radius:50px;
+    background: linear-gradient(135deg, #3db87a, #2d9e64);
+    color:white; font-size:17px; font-weight:600; font-family:var(--font-body);
+    border:none; cursor:pointer; box-shadow: 0 8px 24px rgba(45,158,100,0.4);
+    transition:all 0.2s; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-start:hover { transform:scale(1.02); }
+  .btn-download { background:none; border:none; color: var(--text-mid); font-size:14px; font-family:var(--font-body); cursor:pointer; width:100%; text-align:center; padding:8px; }
+
+  /* ======================== SCREEN 5: PLAYER ======================== */
+  #screen-player {
+    background: linear-gradient(160deg, #e8f7ef 0%, #d4f5e8 60%, #c0edd9 100%);
+    justify-content:flex-start;
+  }
+  .player-top { display:flex; justify-content:space-between; align-items:center; padding:50px 24px 20px; }
+  .player-close, .player-settings {
+    width:40px; height:40px; background:rgba(255,255,255,0.7); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-size:18px; backdrop-filter:blur(10px);
+  }
+  
+  .breath-visualizer {
+    display:flex; align-items:center; justify-content:center;
+    padding:10px 0 30px; position:relative; height:200px;
+  }
+  .breath-ring {
+    position:absolute; border-radius:50%;
+    background: rgba(45,158,100,0.08);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .ring-1 { width:160px; height:160px; }
+  .ring-2 { width:120px; height:120px; animation-delay:0.5s; background:rgba(45,158,100,0.12); }
+  .ring-3 { width:80px; height:80px; animation-delay:1s; background:rgba(45,158,100,0.2); }
+  @keyframes breathe { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.15);opacity:1} }
+  .breath-center {
+    width:100px; height:100px; background:white; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow: 0 8px 30px rgba(45,122,95,0.2); z-index:2;
+    animation: breathe-center 4s ease-in-out infinite;
+  }
+  @keyframes breathe-center { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .breath-word { font-size:12px; font-weight:700; color: var(--text-mid); letter-spacing:1px; text-transform:uppercase; }
+  .breath-count { font-size:36px; font-weight:700; color: var(--green-dark); line-height:1; }
+
+  .player-title { text-align:center; padding:0 24px 8px; }
+  .player-title h3 { font-size:22px; font-weight:700; color: var(--text-dark); }
+  .player-title p { font-size:14px; color: var(--text-mid); margin-top:4px; }
+
+  .narration-box {
+    margin:16px 24px; background:white; border-radius:var(--radius);
+    padding:18px; box-shadow:var(--shadow-sm);
+    font-style:italic; font-size:15px; color: var(--text-mid); line-height:1.6; text-align:center;
+  }
+
+  .player-controls { display:flex; align-items:center; justify-content:center; gap:20px; padding:20px 24px; }
+  .ctrl-btn {
+    width:52px; height:52px; background:rgba(255,255,255,0.7); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-size:20px; backdrop-filter:blur(10px); box-shadow:var(--shadow-sm);
+    font-family:var(--font-body); color: var(--text-dark);
+    transition:all 0.2s;
+  }
+  .ctrl-btn:hover { transform:scale(1.1); }
+  .ctrl-play {
+    width:68px; height:68px; background:white; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-size:28px; box-shadow: 0 8px 24px rgba(45,122,95,0.25);
+    transition:all 0.2s;
+  }
+  .ctrl-play:hover { transform:scale(1.08); }
+  .ctrl-skip { font-size:13px; font-weight:600; }
+
+  .player-progress { padding:0 24px; }
+  .progress-bar { height:4px; background: rgba(45,122,95,0.15); border-radius:2px; margin-bottom:8px; overflow:hidden; }
+  .progress-fill { height:100%; background: var(--green-mid); border-radius:2px; width:21%; transition:width 0.5s; }
+  .progress-times { display:flex; justify-content:space-between; font-size:12px; color: var(--text-light); }
+
+  /* ======================== SCREEN 6: COMPLETION ======================== */
+  #screen-complete {
+    background: linear-gradient(160deg, #e8f7ef 0%, #d4f5e8 60%, #c0edd9 100%);
+    align-items:center; justify-content:center; padding:30px 24px;
+  }
+  .complete-leaf {
+    width:80px; height:80px; background:white; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:36px;
+    box-shadow: 0 12px 32px rgba(45,122,95,0.2); margin-bottom:24px;
+    animation: pop 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
+  #screen-complete h2 { font-size:32px; font-weight:700; color: var(--text-dark); text-align:center; margin-bottom:8px; }
+  #screen-complete .sub { font-size:16px; color: var(--text-mid); text-align:center; margin-bottom:28px; }
+  .stats-row { display:flex; gap:14px; width:100%; margin-bottom:28px; }
+  .stat-card { flex:1; background:white; border-radius:var(--radius); padding:18px; text-align:center; box-shadow:var(--shadow-sm); }
+  .stat-icon { font-size:28px; margin-bottom:8px; }
+  .stat-num { font-size:28px; font-weight:700; color: var(--text-dark); }
+  .stat-label { font-size:11px; font-weight:700; color: var(--text-light); letter-spacing:1px; margin-top:2px; }
+  .feeling-label { font-size:16px; font-weight:600; color: var(--text-dark); margin-bottom:12px; }
+  .feeling-input {
+    width:100%; padding:16px 20px; border-radius:var(--radius);
+    background:white; border:2px solid var(--green-pale); outline:none;
+    font-size:15px; color: var(--text-mid); font-family:var(--font-body);
+    box-shadow:var(--shadow-sm); margin-bottom:20px;
+  }
+  .feeling-input:focus { border-color: var(--green-accent); }
+  .complete-close {
+    position:absolute; top:50px; right:24px;
+    width:36px; height:36px; background:rgba(255,255,255,0.7); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px;
+  }
+  .star-float { position:absolute; font-size:24px; animation: starFloat 2s ease-out forwards; }
+  .star-1 { top:120px; left:40px; animation-delay:0.3s; }
+  .star-2 { top:160px; right:50px; animation-delay:0.6s; }
+  @keyframes starFloat { 0%{opacity:0;transform:translateY(10px)} 30%{opacity:1} 100%{opacity:0;transform:translateY(-30px)} }
+
+  /* ======================== SCREEN 7: CONTEST ======================== */
+  #screen-contest {}
+  .contest-page-header { padding:50px 24px 20px; display:flex; justify-content:space-between; align-items:center; }
+  .contest-page-header-left { display:flex; align-items:center; gap:10px; }
+  .leaf-icon { font-size:24px; }
+  .contest-page-header h3 { font-size:17px; font-weight:700; color: var(--text-dark); }
+  .bell-icon { font-size:22px; cursor:pointer; }
+
+  .idy-special-badge {
+    margin:0 24px 20px; background:white; border-radius:50px; padding:8px 16px;
+    display:inline-flex; align-items:center; gap:8px; box-shadow:var(--shadow-sm);
+    font-size:13px; font-weight:600; color: var(--text-dark);
+  }
+
+  .contest-hero { padding:0 24px 20px; }
+  .contest-hero h2 { font-size:32px; font-weight:700; color: var(--text-dark); margin-bottom:4px; }
+  .contest-hero h2 span { color: var(--green-accent); }
+  .contest-hero p { font-size:15px; color: var(--text-mid); line-height:1.6; margin-bottom:20px; }
+
+  .contest-media {
+    width:100%; height:180px; border-radius:var(--radius); overflow:hidden;
+    background: linear-gradient(135deg, #c0d8d0 0%, #a0c0b4 100%);
+    position:relative; display:flex; align-items:flex-end; padding:16px;
+    margin-bottom:20px;
+  }
+  .contest-media-text { color:white; }
+  .contest-media-text h4 { font-size:16px; font-weight:700; }
+  .contest-media-text p { font-size:12px; opacity:0.8; }
+  .music-btn {
+    position:absolute; right:16px; top:50%; transform:translateY(-50%);
+    width:48px; height:48px; background:rgba(255,255,255,0.9); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+    cursor:pointer; box-shadow:var(--shadow-sm);
+  }
+  .contest-media-person { font-size:100px; position:absolute; right:60px; bottom:0; opacity:0.4; }
+
+  .btn-submit {
+    margin:0 24px 14px; width:calc(100% - 48px); padding:18px;
+    border-radius:50px; background: linear-gradient(135deg, #3db87a, #2d9e64);
+    color:white; font-size:17px; font-weight:600; font-family:var(--font-body);
+    border:none; cursor:pointer; box-shadow: 0 8px 24px rgba(45,158,100,0.4);
+    transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-submit:hover { transform:scale(1.02); }
+
+  .community-link { text-align:center; font-size:15px; color: var(--text-mid); padding:0 24px 20px; cursor:pointer; }
+  .community-link:hover { color: var(--green-mid); }
+
+  .snippets-section { padding:0 24px; }
+  .snippets-section h4 { font-size:14px; font-weight:700; color: var(--text-dark); margin-bottom:12px; }
+  .snippet-card {
+    background:white; border-radius:var(--radius-sm); padding:14px;
+    display:flex; align-items:center; gap:12px; margin-bottom:10px;
+    box-shadow:var(--shadow-sm); cursor:pointer; transition:all 0.2s;
+  }
+  .snippet-card:hover { transform:scale(1.01); }
+  .snippet-play { width:40px; height:40px; background: var(--green-pale); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .snippet-info h5 { font-size:14px; font-weight:600; color: var(--text-dark); }
+  .snippet-info p { font-size:12px; color: var(--text-light); }
+  .snippet-wave { font-size:20px; margin-left:auto; color: var(--green-light); }
+
+  /* ======================== SCREEN 8: SUBMIT JINGLE ======================== */
+  #screen-submit {}
+  .submit-header { padding:50px 24px 20px; display:flex; align-items:center; gap:12px; }
+  .back-btn { width:36px; height:36px; background:rgba(255,255,255,0.7); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; }
+  .submit-header h3 { font-size:17px; font-weight:700; color: var(--text-dark); flex:1; }
+
+  .submit-content { padding:0 24px; }
+  .submit-content h2 { font-size:28px; font-weight:700; color: var(--text-dark); margin-bottom:8px; }
+  .submit-content .sub { font-size:14px; color: var(--text-mid); line-height:1.6; margin-bottom:24px; }
+
+  .form-group { margin-bottom:18px; }
+  .form-label { font-size:13px; font-weight:600; color: var(--text-dark); margin-bottom:8px; display:block; }
+  .form-label .optional { font-weight:400; color: var(--text-light); }
+  .form-input {
+    width:100%; padding:15px 18px; border-radius:50px;
+    background:white; border:2px solid var(--green-pale);
+    font-size:15px; color: var(--text-dark); font-family:var(--font-body);
+    outline:none; transition:border-color 0.2s;
+    display:flex; align-items:center; gap:10px;
+  }
+  .form-input:focus { border-color: var(--green-accent); }
+  .input-icon { font-size:18px; opacity:0.5; }
+  .input-wrap {
+    width:100%; padding:15px 18px; border-radius:50px;
+    background:white; border:2px solid var(--green-pale);
+    display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-sm);
+    transition:border-color 0.2s;
+  }
+  .input-wrap:focus-within { border-color: var(--green-accent); }
+  .input-wrap input {
+    flex:1; border:none; outline:none; font-size:15px; color: var(--text-dark);
+    background:transparent; font-family:var(--font-body);
+  }
+  .input-wrap input::placeholder { color: var(--text-light); }
+  .textarea-wrap {
+    width:100%; padding:15px 18px; border-radius:20px;
+    background:white; border:2px solid var(--green-pale);
+    box-shadow:var(--shadow-sm); transition:border-color 0.2s;
+  }
+  .textarea-wrap:focus-within { border-color: var(--green-accent); }
+  .textarea-wrap textarea {
+    width:100%; border:none; outline:none; font-size:15px; color: var(--text-dark);
+    background:transparent; font-family:var(--font-body); resize:none; height:80px;
+  }
+  .textarea-wrap textarea::placeholder { color: var(--text-light); }
+
+  .upload-zone {
+    width:100%; background:white; border:2px dashed var(--green-light);
+    border-radius:var(--radius); padding:24px; text-align:center;
+    cursor:pointer; transition:all 0.2s; box-shadow:var(--shadow-sm);
+  }
+  .upload-zone:hover { border-color: var(--green-accent); background: var(--green-pale); }
+  .upload-icon { font-size:40px; margin-bottom:8px; }
+  .upload-text { font-size:14px; font-weight:600; color: var(--green-mid); }
+  .upload-sub { font-size:12px; color: var(--text-light); margin-top:4px; }
+
+  /* ======================== SCREEN 9: SUCCESS ======================== */
+  #screen-success {
+    background: linear-gradient(160deg, #e8f7ef 0%, #d4f5e8 60%, #c0edd9 100%);
+    align-items:center; justify-content:center; padding:30px 24px;
+    position:relative; overflow:hidden;
+  }
+  .success-glow {
+    position:absolute; width:300px; height:300px; border-radius:50%;
+    background: radial-gradient(circle, rgba(61,184,122,0.3) 0%, transparent 70%);
+    top:50%; left:50%; transform:translate(-50%,-60%);
+  }
+  .success-check {
+    width:80px; height:80px; background:white; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 12px 32px rgba(45,122,95,0.25); margin-bottom:24px;
+    animation: pop 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); z-index:2;
+    font-size:36px;
+  }
+  #screen-success h2 { font-size:28px; font-weight:700; color: var(--text-dark); text-align:center; max-width:280px; margin-bottom:10px; z-index:2; }
+  #screen-success .sub { font-size:14px; color: var(--text-mid); text-align:center; max-width:280px; z-index:2; margin-bottom:28px; }
+  .submission-card {
+    background:white; border-radius:var(--radius); padding:20px;
+    box-shadow:var(--shadow-sm); z-index:2; width:100%; margin-bottom:20px;
+  }
+  .waveform { display:flex; align-items:center; justify-content:center; gap:3px; height:40px; margin-bottom:16px; }
+  .wave-bar {
+    width:4px; background: var(--green-accent); border-radius:2px;
+    animation: wave 1.2s ease-in-out infinite;
+  }
+  .wave-bar:nth-child(1){height:20px; animation-delay:0s}
+  .wave-bar:nth-child(2){height:32px; animation-delay:0.1s}
+  .wave-bar:nth-child(3){height:16px; animation-delay:0.2s}
+  .wave-bar:nth-child(4){height:38px; animation-delay:0.15s}
+  .wave-bar:nth-child(5){height:24px; animation-delay:0.05s}
+  .wave-bar:nth-child(6){height:12px; animation-delay:0.3s}
+  .wave-bar:nth-child(7){height:30px; animation-delay:0.1s}
+  .wave-bar:nth-child(8){height:20px; animation-delay:0.2s}
+  .wave-bar:nth-child(9){height:26px; animation-delay:0.05s}
+  @keyframes wave { 0%,100%{transform:scaleY(0.6)} 50%{transform:scaleY(1)} }
+  .submission-meta { display:flex; justify-content:space-between; }
+  .meta-item .meta-label { font-size:10px; font-weight:700; color: var(--text-light); letter-spacing:1px; }
+  .meta-item .meta-value { font-size:16px; font-weight:700; color: var(--text-dark); margin-top:2px; }
+  .progress-bar-green {
+    height:4px; background: var(--green-accent); border-radius:2px; z-index:2; width:100%; margin-top:10px;
+  }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position:absolute; width:8px; height:8px; border-radius:2px;
+    animation: confettiFall 3s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0%{opacity:1; transform:translateY(-20px) rotate(0deg)}
+    100%{opacity:0; transform:translateY(600px) rotate(720deg)}
+  }
+
+  /* TRANSITIONS */
+  .slide-in { animation: slideIn 0.3s ease-out; }
+  @keyframes slideIn { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+</style>
+</head>
+<body>
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="phone-screen">
+
+      <!-- ===== SPLASH SCREEN ===== -->
+      <div class="screen active" id="screen-splash">
+        <div class="splash-logo">
+          <div class="brand-name">Breathe<span>In</span></div>
+          <div class="brand-tagline">Your journey to mindful movement and inner peace starts here.</div>
+        </div>
+        <div class="splash-illustration">
+          <div class="splash-orb">
+            <svg width="100" height="110" viewBox="0 0 100 110" fill="none">
+              <ellipse cx="50" cy="100" rx="30" ry="8" fill="rgba(0,0,0,0.2)"/>
+              <circle cx="50" cy="16" r="12" fill="#0d3d2e"/>
+              <path d="M25 90 Q25 55 50 45 Q75 55 75 90" fill="#0d3d2e" opacity="0.9"/>
+              <path d="M35 90 Q35 62 50 55 Q65 62 65 90" fill="#1a5a44" opacity="0.7"/>
+              <ellipse cx="35" cy="88" rx="14" ry="10" fill="#0d3d2e" opacity="0.8"/>
+              <ellipse cx="65" cy="88" rx="14" ry="10" fill="#0d3d2e" opacity="0.8"/>
+              <path d="M28 68 Q15 72 12 65 Q10 58 22 60" stroke="#1a7a54" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M72 68 Q85 72 88 65 Q90 58 78 60" stroke="#1a7a54" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="contest-card" onclick="goToScreen('screen-contest')">
+            <div class="contest-label">INT'L DAY OF YOGA 2026</div>
+            <div class="contest-row">
+              <div class="contest-icon">🎵</div>
+              <div>
+                <div class="contest-title">Yog Geet Jingle Contest</div>
+                <div class="contest-sub">Share your voice, celebrate wellness</div>
+              </div>
+              <div class="contest-arrow">›</div>
+            </div>
+            <div class="contest-footer">
+              <div class="badge-active"><div class="dot-green"></div> Contest Active</div>
+              <div class="tap-hint">Tap to explore →</div>
+            </div>
+          </div>
+          <div style="height:16px"></div>
+          <button class="btn-primary" onclick="goToScreen('screen-home')">Begin gently →</button>
+        </div>
+      </div>
+
+      <!-- ===== HOME SCREEN ===== -->
+      <div class="screen" id="screen-home">
+        <div class="scroll-area">
+          <div class="home-header">
+            <div class="greeting-text">
+              <h2>Good morning, Sarah</h2>
+              <p>Ready to find your center today?</p>
+            </div>
+            <div class="avatar-placeholder">👩</div>
+          </div>
+
+          <div class="section-label">HOW ARE YOU FEELING?</div>
+          <div class="mood-row">
+            <div class="mood-chip" onclick="selectMood(this)">😌 Calm</div>
+            <div class="mood-chip" onclick="selectMood(this)">😴 Tired</div>
+            <div class="mood-chip" onclick="selectMood(this)">😟 Anxious</div>
+            <div class="mood-chip" onclick="selectMood(this)">⚡ Energized</div>
+            <div class="mood-chip" onclick="selectMood(this)">😔 Stressed</div>
+          </div>
+
+          <div class="daily-breath-card" onclick="goToScreen('screen-player')">
+            <div class="breath-icon">🌬️</div>
+            <div class="breath-info">
+              <h4>Daily Breath</h4>
+              <p>3 min Box Breathing</p>
+            </div>
+            <div class="play-btn">▶</div>
+          </div>
+
+          <div class="section-label">JUMP BACK IN</div>
+          <div class="jump-card" onclick="goToScreen('screen-session')">
+            <div class="jump-thumb">🧘</div>
+            <div class="jump-info">
+              <h4>Morning Flow</h4>
+              <p>12 mins remaining</p>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top:4px">IDY 2026</div>
+          <div class="contest-home-card" onclick="goToScreen('screen-contest')">
+            <div class="contest-home-top">
+              <span class="idy-badge">IDY 2026</span>
+              <span class="live-badge"><span class="dot-red"></span> LIVE</span>
+            </div>
+            <h3>Yog Geet Jingle Contest</h3>
+            <div class="contest-compose">🎵 Compose & Win • Global Event</div>
+            <p>Create a soul-stirring tune that captures the essence of yoga. <span class="win-text">Win exciting prizes</span> and get featured worldwide! 🏆🎉</p>
+          </div>
+        </div>
+        <!-- Bottom Nav -->
+        <div class="bottom-nav">
+          <div class="nav-item active" onclick="navTo('screen-home', this)">
+            <div class="nav-icon" style="background:var(--green-dark)">🏠</div>
+            <span class="nav-label">Home</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-categories', this)">
+            <div class="nav-icon">⊞</div>
+            <span class="nav-label">Categories</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-contest', this)">
+            <div class="nav-icon">🏆</div>
+            <span class="nav-label">Contest</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-home', this)">
+            <div class="nav-icon">🔖</div>
+            <span class="nav-label">Library</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-home', this)">
+            <div class="nav-icon">👤</div>
+            <span class="nav-label">Profile</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CATEGORIES SCREEN ===== -->
+      <div class="screen" id="screen-categories">
+        <div class="scroll-area">
+          <div class="cat-header">
+            <h2>Explore Your Practice</h2>
+            <p>Find the perfect session for your mood.</p>
+          </div>
+
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Search sessions, styles, instructors...">
+          </div>
+
+          <div class="filter-row">
+            <button class="filter-chip">⏱ Duration ▾</button>
+            <button class="filter-chip">⊞ Level ▾</button>
+            <button class="filter-chip">🔥 Intensity ▾</button>
+          </div>
+
+          <div class="cat-grid">
+            <div class="cat-card relax" onclick="goToScreen('screen-session')">
+              <div class="cat-icon">🍃</div>
+              <h4>Relax</h4>
+              <p>Unwind and release tension.</p>
+            </div>
+            <div class="cat-card stretch" onclick="goToScreen('screen-session')">
+              <div class="cat-icon">🧎</div>
+              <h4>Stretch</h4>
+              <p>Improve flexibility daily.</p>
+            </div>
+            <div class="cat-card focus" onclick="goToScreen('screen-session')">
+              <div class="cat-icon">🧠</div>
+              <h4>Focus</h4>
+              <p>Center your mind and breathe.</p>
+            </div>
+            <div class="cat-card sleep" onclick="goToScreen('screen-session')">
+              <div class="cat-icon">🌙</div>
+              <h4>Sleep</h4>
+              <p>Prepare for deep rest.</p>
+            </div>
+          </div>
+
+          <div class="trending-section">
+            <div class="trending-header">
+              <div class="section-label" style="padding:0;margin:0">TRENDING NOW</div>
+              <div class="see-all">See All →</div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="trending-card" onclick="goToScreen('screen-session')">
+              <div class="trending-thumb">🌅</div>
+              <div class="trending-info">
+                <h4>Morning Flow</h4>
+                <p>Narrated by Priya Sharma</p>
+                <div class="trending-meta">
+                  <span class="level-badge">Beginner</span>
+                  <span class="star-rating">★ 4.9</span>
+                </div>
+              </div>
+            </div>
+            <div class="trending-card" onclick="goToScreen('screen-session')">
+              <div class="trending-thumb" style="background:linear-gradient(135deg,#ddeeff,#a0c0e8)">🌊</div>
+              <div class="trending-info">
+                <h4>Evening Wind Down</h4>
+                <p>Narrated by Maya Lin</p>
+                <div class="trending-meta">
+                  <span class="level-badge">All Levels</span>
+                  <span class="star-rating">★ 4.8</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="navTo('screen-home', this)">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">Home</span>
+          </div>
+          <div class="nav-item active" onclick="navTo('screen-categories', this)">
+            <div class="nav-icon" style="background:var(--green-dark)">⊞</div>
+            <span class="nav-label">Categories</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-contest', this)">
+            <div class="nav-icon">🏆</div>
+            <span class="nav-label">Contest</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-home', this)">
+            <div class="nav-icon">🔖</div>
+            <span class="nav-label">Library</span>
+          </div>
+          <div class="nav-item" onclick="navTo('screen-home', this)">
+            <div class="nav-icon">👤</div>
+            <span class="nav-label">Profile</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SESSION DETAIL ===== -->
+      <div class="screen" id="screen-session">
+        <div class="session-hero">
+          <div class="session-hero-bg">🌸</div>
+          <div class="session-back" onclick="history.go(-1) || goToScreen('screen-categories')">←</div>
+          <div class="session-actions">
+            <div class="session-action-btn" id="like-btn" onclick="toggleLike()">🤍</div>
+            <div class="session-action-btn">↗</div>
+          </div>
+        </div>
+        <div class="scroll-area" style="padding-bottom:0">
+          <div class="session-content">
+            <div class="session-tags">
+              <span class="session-tag tag-sleep">SLEEP</span>
+              <span class="session-tag tag-all">ALL LEVELS</span>
+            </div>
+            <h2>Sleep: Moonlit Release</h2>
+            <div class="session-meta">Narrated by Maya Lin • 20 min</div>
+            <p class="session-desc">Drift into a state of deep relaxation as we journey through a moonlit forest. This gentle sequence focuses on releasing tension from the day, allowing your body to soften and prepare for restorative sleep.</p>
+            <button class="btn-start" onclick="goToScreen('screen-player')">▶ Start Session</button>
+            <button class="btn-download">⬇ Download for Offline</button>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">🏠</div><span class="nav-label">Home</span></div>
+          <div class="nav-item active" onclick="navTo('screen-categories', this)"><div class="nav-icon" style="background:var(--green-dark)">⊞</div><span class="nav-label">Categories</span></div>
+          <div class="nav-item" onclick="navTo('screen-contest', this)"><div class="nav-icon">🏆</div><span class="nav-label">Contest</span></div>
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">🔖</div><span class="nav-label">Library</span></div>
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">👤</div><span class="nav-label">Profile</span></div>
+        </div>
+      </div>
+
+      <!-- ===== PLAYER SCREEN ===== -->
+      <div class="screen" id="screen-player">
+        <div class="player-top">
+          <div class="player-close" onclick="goToScreen('screen-session')">✕</div>
+          <div class="player-settings">⚙</div>
+        </div>
+        <div class="breath-visualizer">
+          <div class="breath-ring ring-1"></div>
+          <div class="breath-ring ring-2"></div>
+          <div class="breath-ring ring-3"></div>
+          <div class="breath-center">
+            <div class="breath-word" id="breath-word">INHALE</div>
+            <div class="breath-count" id="breath-count">4</div>
+          </div>
+        </div>
+        <div class="player-title">
+          <h3>Sleep: Moonlit Release</h3>
+          <p>Narrated by Maya Lin</p>
+        </div>
+        <div class="narration-box">
+          "Feel the cool night air entering your lungs, bringing stillness to your mind..."
+        </div>
+        <div class="player-controls">
+          <div class="ctrl-btn ctrl-skip" onclick="seekBack()">↺<br><span style="font-size:9px">10</span></div>
+          <div class="ctrl-play" id="play-pause-btn" onclick="togglePlay()">⏸</div>
+          <div class="ctrl-btn ctrl-skip" onclick="seekForward()">↻<br><span style="font-size:9px">10</span></div>
+        </div>
+        <div class="player-progress">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-times">
+            <span id="current-time">04:12</span>
+            <span>20:00</span>
+          </div>
+        </div>
+        <div style="height:20px;display:flex;align-items:center;justify-content:center;margin-top:10px">
+          <button onclick="goToScreen('screen-complete')" style="background:none;border:none;color:var(--green-mid);font-size:13px;cursor:pointer;font-family:var(--font-body)">✓ Complete Session</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">🏠</div><span class="nav-label">Home</span></div>
+          <div class="nav-item active"><div class="nav-icon" style="background:var(--green-dark)">⊞</div><span class="nav-label">Categories</span></div>
+          <div class="nav-item" onclick="navTo('screen-contest', this)"><div class="nav-icon">🏆</div><span class="nav-label">Contest</span></div>
+          <div class="nav-item"><div class="nav-icon">🔖</div><span class="nav-label">Library</span></div>
+          <div class="nav-item"><div class="nav-icon">👤</div><span class="nav-label">Profile</span></div>
+        </div>
+      </div>
+
+      <!-- ===== COMPLETION SCREEN ===== -->
+      <div class="screen" id="screen-complete">
+        <div class="complete-close" onclick="goToScreen('screen-home')">✕</div>
+        <div class="star-float star-1">⭐</div>
+        <div class="star-float star-2">✨</div>
+        <div class="complete-leaf">🌿</div>
+        <h2>That felt nice.</h2>
+        <p class="sub">You've completed Morning Flow</p>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">⏱</div>
+            <div class="stat-num">15</div>
+            <div class="stat-label">MINUTES</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🌬️</div>
+            <div class="stat-num">4-7-8</div>
+            <div class="stat-label">BREATH</div>
+          </div>
+        </div>
+        <div class="feeling-label">One word for how you feel!</div>
+        <input class="feeling-input" type="text" placeholder="e.g. Peaceful, Energized...">
+        <button class="btn-primary" onclick="goToScreen('screen-home')" style="max-width:100%">Back to home</button>
+      </div>
+
+      <!-- ===== CONTEST SCREEN ===== -->
+      <div class="screen" id="screen-contest">
+        <div class="scroll-area">
+          <div class="contest-page-header">
+            <div class="contest-page-header-left">
+              <span class="leaf-icon">🌿</span>
+              <h3>Yoga Stories</h3>
+            </div>
+            <span class="bell-icon">🔔</span>
+          </div>
+
+          <div style="padding:0 24px; margin-bottom:20px">
+            <div style="display:inline-flex;align-items:center;gap:8px;background:white;border-radius:50px;padding:8px 16px;box-shadow:var(--shadow-sm)">
+              <div class="dot-green"></div>
+              <span style="font-size:13px;font-weight:600;color:var(--text-dark)">IDY 2026 SPECIAL</span>
+            </div>
+          </div>
+
+          <div class="contest-hero">
+            <h2>Celebrate Yoga Day<br><span>with your voice</span></h2>
+            <p>Join the Yog Geet Jingle Contest. Share your calm, human, and reassuring melodies that inspire wellness and mindfulness.</p>
+
+            <div class="contest-media">
+              <div class="contest-media-person">🧘‍♀️</div>
+              <div class="contest-media-text">
+                <h4>Yog Geet 2026</h4>
+                <p>Global Jingle Contest</p>
+              </div>
+              <div class="music-btn">🎵</div>
+            </div>
+          </div>
+
+          <button class="btn-submit" onclick="goToScreen('screen-submit')">🎤 Submit your jingle</button>
+          
+          <div class="community-link">Hear community snippets ↓</div>
+
+          <div class="snippets-section">
+            <h4>Community Submissions</h4>
+            <div class="snippet-card">
+              <div class="snippet-play">▶</div>
+              <div class="snippet-info">
+                <h5>Morning Raga – Arjun K.</h5>
+                <p>Mumbai, India • 0:45</p>
+              </div>
+              <div class="snippet-wave">〰</div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-play">▶</div>
+              <div class="snippet-info">
+                <h5>Peace Melody – Sofia M.</h5>
+                <p>Barcelona, Spain • 0:52</p>
+              </div>
+              <div class="snippet-wave">〰</div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-play">▶</div>
+              <div class="snippet-info">
+                <h5>Sunrise Hum – Yuki T.</h5>
+                <p>Tokyo, Japan • 0:38</p>
+              </div>
+              <div class="snippet-wave">〰</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">🏠</div><span class="nav-label">Home</span></div>
+          <div class="nav-item" onclick="navTo('screen-categories', this)"><div class="nav-icon">⊞</div><span class="nav-label">Categories</span></div>
+          <div class="nav-item active"><div class="nav-icon" style="background:var(--green-dark)">🏆</div><span class="nav-label">Contest</span></div>
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">🔖</div><span class="nav-label">Library</span></div>
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">👤</div><span class="nav-label">Profile</span></div>
+        </div>
+      </div>
+
+      <!-- ===== SUBMIT JINGLE SCREEN ===== -->
+      <div class="screen" id="screen-submit">
+        <div class="scroll-area">
+          <div class="submit-header">
+            <div class="back-btn" onclick="goToScreen('screen-contest')">←</div>
+            <h3>Submit Jingle</h3>
+            <span class="bell-icon">🔔</span>
+          </div>
+          <div class="submit-content">
+            <h2>Share your voice</h2>
+            <p class="sub">Fill in a few details and upload or record your gentle melody for the IDY 2026 contest.</p>
+
+            <div class="form-group">
+              <label class="form-label">Name (or display name)</label>
+              <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="text" placeholder="How should we call you?">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <div class="input-wrap">
+                <span class="input-icon">✉</span>
+                <input type="email" placeholder="For updates on your submission">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City <span class="optional">Optional</span></label>
+              <div class="input-wrap">
+                <span class="input-icon">📍</span>
+                <input type="text" placeholder="Where are you joining from?">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">What inspired your voice today?</label>
+              <div class="textarea-wrap">
+                <textarea placeholder="A short note about your melody..."></textarea>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Jingle (30–60s)</label>
+              <div class="upload-zone" onclick="handleUpload()">
+                <div class="upload-icon">🎙</div>
+                <div class="upload-text">Tap to record or upload</div>
+                <div class="upload-sub">MP3, WAV, M4A • Max 10MB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:0 24px 16px">
+          <button class="btn-primary" onclick="goToScreen('screen-success')">✈ Send gently</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="navTo('screen-home', this)"><div class="nav-icon">🏠</div><span class="nav-label">Home</span></div>
+          <div class="nav-item" onclick="navTo('screen-categories', this)"><div class="nav-icon">⊞</div><span class="nav-label">Categories</span></div>
+          <div class="nav-item active"><div class="nav-icon" style="background:var(--green-dark)">🏆</div><span class="nav-label">Contest</span></div>
+          <div class="nav-item"><div class="nav-icon">🔖</div><span class="nav-label">Library</span></div>
+          <div class="nav-item"><div class="nav-icon">👤</div><span class="nav-label">Profile</span></div>
+        </div>
+      </div>
+
+      <!-- ===== SUCCESS SCREEN ===== -->
+      <div class="screen" id="screen-success">
+        <div class="success-glow"></div>
+        <div id="confetti-container"></div>
+        <div class="success-check">✓</div>
+        <h2>Your voice is now part of something beautiful.</h2>
+        <p class="sub">We'll review your jingle and feature select entries for the International Day of Yoga 2026.</p>
+        <div class="submission-card">
+          <div class="waveform">
+            <div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+          <div class="submission-meta">
+            <div class="meta-item">
+              <div class="meta-label">SUBMISSION ID</div>
+              <div class="meta-value">#YG-2026-8492</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">TIMESTAMP</div>
+              <div class="meta-value">Today, 09:41 AM</div>
+            </div>
+          </div>
+        </div>
+        <div class="progress-bar-green"></div>
+        <div style="height:16px"></div>
+        <button class="btn-primary" onclick="goToScreen('screen-home')" style="width:100%">Back to home</button>
+      </div>
+
+    </div><!-- phone-screen -->
+  </div><!-- phone -->
+</div>
+
+<script>
+  let isPlaying = true;
+  let progress = 21;
+  let seconds = 252; // 4:12
+  let playerInterval = null;
+  let breathPhase = 0;
+  const breathCycle = [
+    {word:'INHALE', count:4},
+    {word:'HOLD', count:7},
+    {word:'EXHALE', count:8}
+  ];
+  let breathCount = 4;
+  let breathInterval = null;
+
+  function goToScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'slide-in'));
+    const next = document.getElementById(id);
+    next.classList.add('active', 'slide-in');
+    if (id === 'screen-player') startPlayer();
+    else stopPlayer();
+    if (id === 'screen-success') spawnConfetti();
+  }
+
+  function navTo(id, el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    // Update all navs in the active screen
+    const screen = el.closest('.screen');
+    screen.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    el.querySelector('.nav-icon').style.background = 'var(--green-dark)';
+    // Reset sibling icons
+    screen.querySelectorAll('.nav-item:not(.active) .nav-icon').forEach(ic => ic.style.background = 'transparent');
+    goToScreen(id);
+  }
+
+  function selectMood(el) {
+    document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function toggleLike() {
+    const btn = document.getElementById('like-btn');
+    btn.textContent = btn.textContent === '🤍' ? '❤️' : '🤍';
+    btn.style.transform = 'scale(1.3)';
+    setTimeout(() => btn.style.transform = 'scale(1)', 300);
+  }
+
+  function startPlayer() {
+    if (playerInterval) return;
+    isPlaying = true;
+    document.getElementById('play-pause-btn').textContent = '⏸';
+    playerInterval = setInterval(() => {
+      if (!isPlaying) return;
+      seconds++;
+      if (seconds > 1200) seconds = 1200;
+      progress = (seconds / 1200) * 100;
+      document.getElementById('progress-fill').style.width = progress + '%';
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      document.getElementById('current-time').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }, 1000);
+
+    // Breath cycle
+    startBreath();
+  }
+
+  function stopPlayer() {
+    clearInterval(playerInterval); playerInterval = null;
+    clearInterval(breathInterval); breathInterval = null;
+  }
+
+  function togglePlay() {
+    isPlaying = !isPlaying;
+    document.getElementById('play-pause-btn').textContent = isPlaying ? '⏸' : '▶';
+  }
+
+  function seekBack() {
+    seconds = Math.max(0, seconds - 10);
+    updateProgress();
+  }
+  function seekForward() {
+    seconds = Math.min(1200, seconds + 10);
+    updateProgress();
+  }
+  function updateProgress() {
+    progress = (seconds / 1200) * 100;
+    document.getElementById('progress-fill').style.width = progress + '%';
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    document.getElementById('current-time').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function startBreath() {
+    if (breathInterval) clearInterval(breathInterval);
+    let phase = 0;
+    let count = breathCycle[0].count;
+    document.getElementById('breath-word').textContent = breathCycle[0].word;
+    document.getElementById('breath-count').textContent = count;
+    breathInterval = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        phase = (phase + 1) % 3;
+        count = breathCycle[phase].count;
+        document.getElementById('breath-word').textContent = breathCycle[phase].word;
+      }
+      document.getElementById('breath-count').textContent = count;
+    }, 1000);
+  }
+
+  function handleUpload() {
+    const zone = document.querySelector('.upload-zone');
+    zone.innerHTML = '<div class="upload-icon">🎵</div><div class="upload-text" style="color:var(--green-accent)">jingle_submission.mp3</div><div class="upload-sub">0:47 • Ready to send</div>';
+    zone.style.borderColor = 'var(--green-accent)';
+    zone.style.background = 'var(--green-pale)';
+  }
+
+  function spawnConfetti() {
+    const container = document.getElementById('confetti-container');
+    container.innerHTML = '';
+    const colors = ['#3db87a','#f5a623','#e8f7ef','#a8e6c3','#2d7a5f','#fde8f0'];
+    for (let i = 0; i < 30; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.top = '-20px';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDelay = Math.random() * 2 + 's';
+      piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+      piece.style.transform = `rotate(${Math.random()*360}deg)`;
+      container.appendChild(piece);
+    }
+  }
+</script>
+</body>
+</html>
